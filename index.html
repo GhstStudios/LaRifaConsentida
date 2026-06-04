@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Rifa Consentida — Lotería Mexicana</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient ambient--1" aria-hidden="true"></div>
+  <div class="ambient ambient--2" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <div id="cucaracha-stage" class="cucaracha-stage" aria-hidden="true"></div>
+
+  <button
+    type="button"
+    id="btn-fiesta"
+    class="btn-fiesta"
+    aria-pressed="false"
+    title="Activar música La Cucaracha"
+  >
+    <span class="btn-fiesta__icon" aria-hidden="true">🎺</span>
+    <span class="btn-fiesta__text">Fiesta</span>
+  </button>
+
+  <div id="app">
+    <!-- Panel: nueva rifa / selección -->
+    <section id="panel-rifas" class="panel">
+      <header class="brand-header">
+        <div class="banner-glow" aria-hidden="true"></div>
+        <img src="banner.png" alt="La Rifa Consentida" class="banner" onerror="this.classList.add('banner--fallback')" />
+        <div class="brand-fallback">
+          <h1>La Rifa Consentida</h1>
+          <p>Lotería Mexicana</p>
+        </div>
+      </header>
+
+      <div class="panel-card glass">
+        <span class="card-accent" aria-hidden="true"></span>
+        <h2><span class="title-dot"></span>Gestionar rifas</h2>
+        <form id="form-nueva-rifa" class="form-inline">
+          <label>
+            <span>Nombre de la rifa</span>
+            <input type="text" id="nombre-rifa" required placeholder="Ej. Rifa domingo 8 de junio" />
+          </label>
+          <button type="submit" class="btn btn-primary">Crear rifa</button>
+        </form>
+
+        <div class="rifas-list-wrap">
+          <h3>Rifas guardadas</h3>
+          <ul id="lista-rifas" class="rifas-list"></ul>
+          <p id="sin-rifas" class="hint">Aún no hay rifas. Crea una para comenzar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vista principal de la rifa activa -->
+    <section id="vista-rifa" class="vista hidden">
+      <header class="rifa-top">
+        <div class="banner-glow banner-glow--sm" aria-hidden="true"></div>
+        <img src="banner.png" alt="La Rifa Consentida" class="banner banner--sm" onerror="this.classList.add('banner--fallback')" />
+        <div class="rifa-top-info">
+          <h1 id="titulo-rifa-activa">—</h1>
+          <button type="button" id="btn-cambiar-rifa" class="btn btn-ghost">← Cambiar rifa</button>
+        </div>
+      </header>
+
+      <section class="loteria-section glass">
+        <span class="card-accent" aria-hidden="true"></span>
+        <div class="section-head">
+          <div class="section-head-text">
+            <h2><span class="title-dot"></span>Lotería Mexicana</h2>
+            <p class="hint">Cartas originales de lotería · las asignadas se tachan en tiempo real</p>
+          </div>
+          <div class="stats">
+            <span class="stat-pill stat-pill--ok" id="stat-disponibles">54 disponibles</span>
+            <span class="stat-pill stat-pill--busy" id="stat-ocupadas">0 asignadas</span>
+          </div>
+        </div>
+        <div class="buscar-cartas-wrap">
+          <input
+            type="search"
+            id="buscar-tablero"
+            class="input-buscar"
+            placeholder="Buscar carta en el tablero (nombre o número)…"
+            autocomplete="off"
+          />
+        </div>
+        <div id="grid-loteria" class="grid-loteria" role="list"></div>
+      </section>
+
+      <div class="main-columns">
+        <section class="panel-card glass form-section">
+          <span class="card-accent" aria-hidden="true"></span>
+          <h2 id="form-participante-titulo"><span class="title-dot"></span>Registrar participante</h2>
+          <form id="form-participante">
+            <label>
+              <span>Nombre</span>
+              <input type="text" id="nombre" required placeholder="Nombre completo" />
+            </label>
+            <label>
+              <span>Celular</span>
+              <input type="tel" id="celular" required placeholder="10 dígitos" pattern="[0-9\s\-+()]{10,15}" />
+            </label>
+            <label>
+              <span>Número de cartas</span>
+              <input type="number" id="num-cartas" min="1" max="10" value="1" required />
+            </label>
+            <fieldset class="cartas-fieldset">
+              <legend>Cartas a elegir</legend>
+              <p class="hint" id="hint-cartas">Selecciona las cartas (según el número indicado arriba).</p>
+              <input
+                type="search"
+                id="buscar-cartas"
+                class="input-buscar"
+                placeholder="Buscar carta por nombre o número…"
+                autocomplete="off"
+              />
+              <p id="filtro-cartas-vacio" class="hint filtro-vacio hidden">Ninguna carta coincide con tu búsqueda.</p>
+              <div id="selector-cartas" class="selector-cartas"></div>
+            </fieldset>
+            <label class="label-estado">
+              <span>Estado</span>
+              <div class="custom-select" id="estado-select">
+                <input type="hidden" id="estado" name="estado" value="pagado" required />
+                <button
+                  type="button"
+                  class="custom-select__trigger"
+                  id="estado-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-labelledby="estado-label"
+                >
+                  <span class="custom-select__value" id="estado-label">Pagado</span>
+                  <span class="custom-select__chevron" aria-hidden="true"></span>
+                </button>
+                <ul class="custom-select__menu hidden" id="estado-menu" role="listbox">
+                  <li role="option" data-value="pagado" class="is-selected" tabindex="0">Pagado</li>
+                  <li role="option" data-value="no_pagado" tabindex="0">No pagado</li>
+                </ul>
+              </div>
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="btn-guardar-participante">Guardar registro</button>
+              <button type="button" class="btn btn-ghost hidden" id="btn-cancelar-edicion">Cancelar edición</button>
+              <button type="reset" class="btn btn-ghost" id="btn-limpiar-form">Limpiar</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel-card glass tabla-section">
+          <span class="card-accent" aria-hidden="true"></span>
+          <h2><span class="title-dot"></span>Participantes</h2>
+          <div class="tabla-wrap">
+            <table id="tabla-participantes">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Celular</th>
+                  <th>Cartas</th>
+                  <th>#</th>
+                  <th>Estado</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tbody-participantes"></tbody>
+            </table>
+            <p id="sin-participantes" class="hint">Sin registros aún.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <script src="loteria.js?v=5"></script>
+  <script src="app.js?v=5"></script>
+  <script src="cucaracha-fiesta.js?v=5"></script>
+</body>
+</html>
